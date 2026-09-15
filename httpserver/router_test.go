@@ -52,23 +52,35 @@ func TestRouter_Handle(t *testing.T) {
 			middlewares: nil,
 			want:        "handler",
 		}, {
-			name:        "SharedMiddleware",
-			shared:      []httpserver.Middleware{tag("shared1"), tag("shared2")},
+			name: "SharedMiddleware",
+			shared: []httpserver.Middleware{
+				httpservertest.PrependBody("shared1>"),
+				httpservertest.PrependBody("shared2>"),
+			},
 			handler:     httpservertest.BodyHandler("handler"),
 			middlewares: nil,
 			want:        "shared1>shared2>handler",
 		}, {
-			name:        "HandlerMiddleware",
-			shared:      nil,
-			handler:     httpservertest.BodyHandler("handler"),
-			middlewares: []httpserver.Middleware{tag("route1"), tag("route2")},
-			want:        "route1>route2>handler",
+			name:    "HandlerMiddleware",
+			shared:  nil,
+			handler: httpservertest.BodyHandler("handler"),
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("route1>"),
+				httpservertest.PrependBody("route2>"),
+			},
+			want: "route1>route2>handler",
 		}, {
-			name:        "SharedAndHandlerMiddleware",
-			shared:      []httpserver.Middleware{tag("shared1"), tag("shared2")},
-			handler:     httpservertest.BodyHandler("handler"),
-			middlewares: []httpserver.Middleware{tag("route1"), tag("route2")},
-			want:        "shared1>shared2>route1>route2>handler",
+			name: "SharedAndHandlerMiddleware",
+			shared: []httpserver.Middleware{
+				httpservertest.PrependBody("shared1>"),
+				httpservertest.PrependBody("shared2>"),
+			},
+			handler: httpservertest.BodyHandler("handler"),
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("route1>"),
+				httpservertest.PrependBody("route2>"),
+			},
+			want: "shared1>shared2>route1>route2>handler",
 		},
 	}
 
@@ -120,8 +132,8 @@ func TestRouter_Handler(t *testing.T) {
 			t.Parallel()
 
 			// Arrange
-			sut := httpserver.NewRouter(tag("shared"))
-			sut.Handle("/account", httpservertest.BodyHandler("handler"), tag("route"))
+			sut := httpserver.NewRouter(httpservertest.PrependBody("shared>"))
+			sut.Handle("/account", httpservertest.BodyHandler("handler"), httpservertest.PrependBody("route>"))
 			r := httptest.NewRequest(http.MethodGet, tc.path, nil)
 			w := httptest.NewRecorder()
 

@@ -1,7 +1,6 @@
 package httpserver_test
 
 import (
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -12,23 +11,11 @@ import (
 	"github.com/bitwizeshift/go-http-middleware/httpserver/httpservertest"
 )
 
-// tag returns a [httpserver.Middleware] that writes name and ">" to the
-// response, then calls next. The body of a response records the order in which
-// the tagged middleware ran.
-func tag(name string) httpserver.Middleware {
-	return httpserver.MiddlewareFunc(func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			_, _ = io.WriteString(w, name+">")
-			next.ServeHTTP(w, r)
-		})
-	})
-}
-
 func TestMiddlewareFunc_Chain_CallsFunc(t *testing.T) {
 	t.Parallel()
 
 	// Arrange
-	sut := httpserver.MiddlewareFunc(tag("outer").Chain)
+	sut := httpserver.MiddlewareFunc(httpservertest.PrependBody("outer>").Chain)
 	r := httptest.NewRequest(http.MethodGet, "/account", nil)
 	w := httptest.NewRecorder()
 
@@ -55,13 +42,19 @@ func TestChain(t *testing.T) {
 			middlewares: nil,
 			want:        "root",
 		}, {
-			name:        "OneMiddleware",
-			middlewares: []httpserver.Middleware{tag("m1")},
-			want:        "m1>root",
+			name: "OneMiddleware",
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("m1>"),
+			},
+			want: "m1>root",
 		}, {
-			name:        "SeveralMiddlewares",
-			middlewares: []httpserver.Middleware{tag("m1"), tag("m2"), tag("m3")},
-			want:        "m1>m2>m3>root",
+			name: "SeveralMiddlewares",
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("m1>"),
+				httpservertest.PrependBody("m2>"),
+				httpservertest.PrependBody("m3>"),
+			},
+			want: "m1>m2>m3>root",
 		},
 	}
 
@@ -99,13 +92,19 @@ func TestGroup(t *testing.T) {
 			middlewares: nil,
 			want:        "root",
 		}, {
-			name:        "OneMiddleware",
-			middlewares: []httpserver.Middleware{tag("m1")},
-			want:        "m1>root",
+			name: "OneMiddleware",
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("m1>"),
+			},
+			want: "m1>root",
 		}, {
-			name:        "SeveralMiddlewares",
-			middlewares: []httpserver.Middleware{tag("m1"), tag("m2"), tag("m3")},
-			want:        "m1>m2>m3>root",
+			name: "SeveralMiddlewares",
+			middlewares: []httpserver.Middleware{
+				httpservertest.PrependBody("m1>"),
+				httpservertest.PrependBody("m2>"),
+				httpservertest.PrependBody("m3>"),
+			},
+			want: "m1>m2>m3>root",
 		},
 	}
 
@@ -136,12 +135,19 @@ func TestGroup_BetweenMiddlewares_KeepsOrder(t *testing.T) {
 
 	// Arrange
 	root := httpservertest.BodyHandler("root")
-	sut := httpserver.Group(tag("m2"), tag("m3"))
+	sut := httpserver.Group(
+		httpservertest.PrependBody("m2>"),
+		httpservertest.PrependBody("m3>"),
+	)
 	r := httptest.NewRequest(http.MethodGet, "/account", nil)
 	w := httptest.NewRecorder()
 
 	// Act
-	handler := httpserver.Chain(root, tag("m1"), sut, tag("m4"))
+	handler := httpserver.Chain(root,
+		httpservertest.PrependBody("m1>"),
+		sut,
+		httpservertest.PrependBody("m4>"),
+	)
 	handler.ServeHTTP(w, r)
 
 	// Assert
