@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
@@ -330,28 +331,28 @@ func TestPage_WithNilErrorPolicy_ForwardsRequest(t *testing.T) {
 
 func TestPage_StoresPageForTTL(t *testing.T) {
 	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		// Arrange
+		store := &cache.MemoryCache{}
+		sut := &cache.Page{
+			Cache: store,
+			TTL:   time.Minute,
+		}
+		handler := sut.Chain(httpservertest.BodyHandler("live"))
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		handler.ServeHTTP(httptest.NewRecorder(), r)
+		time.Sleep(time.Minute)
+		ctx := context.Background()
 
-	// Arrange
-	current := now
-	store := &cache.MemoryCache{Clock: func() time.Time { return current }}
-	sut := &cache.Page{
-		Cache: store,
-		TTL:   time.Minute,
-	}
-	handler := sut.Chain(httpservertest.BodyHandler("live"))
-	r := httptest.NewRequest(http.MethodGet, "/", nil)
-	handler.ServeHTTP(httptest.NewRecorder(), r)
-	current = now.Add(time.Minute)
-	ctx := context.Background()
+		// Act
+		value, err := store.Get(ctx, "GET /")
 
-	// Act
-	value, err := store.Get(ctx, "GET /")
-
-	// Assert
-	if got, want := err, cache.ErrCacheMiss; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
-		t.Fatalf("MemoryCache.Get(...) = %v, want %v", got, want)
-	}
-	if got, want := value, []byte(nil); !cmp.Equal(got, want) {
-		t.Errorf("MemoryCache.Get(...) = %q, want %q", got, want)
-	}
+		// Assert
+		if got, want := err, cache.ErrCacheMiss; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
+			t.Fatalf("MemoryCache.Get(...) = %v, want %v", got, want)
+		}
+		if got, want := value, []byte(nil); !cmp.Equal(got, want) {
+			t.Errorf("MemoryCache.Get(...) = %q, want %q", got, want)
+		}
+	})
 }

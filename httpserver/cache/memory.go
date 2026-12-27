@@ -13,9 +13,6 @@ import (
 // The values are local to one process. A MemoryCache must not be copied
 // after its first use.
 type MemoryCache struct {
-	// Clock returns the current time. It is [time.Now] if nil.
-	Clock func() time.Time
-
 	mu      sync.Mutex
 	entries map[string]memoryEntry
 
@@ -32,7 +29,7 @@ type memoryEntry struct {
 // Get returns a copy of the value of key. It returns an error that wraps
 // [ErrCacheMiss] if the cache does not hold key, or if the value of key expired.
 func (mc *MemoryCache) Get(_ context.Context, key string) ([]byte, error) {
-	now := mc.now()
+	now := time.Now()
 
 	mc.mu.Lock()
 	defer mc.mu.Unlock()
@@ -50,7 +47,7 @@ func (mc *MemoryCache) Get(_ context.Context, key string) ([]byte, error) {
 
 // Set writes a copy of value to key for ttl, and never fails.
 func (mc *MemoryCache) Set(_ context.Context, key string, value []byte, ttl time.Duration) error {
-	now := mc.now()
+	now := time.Now()
 
 	mc.mu.Lock()
 	defer mc.mu.Unlock()
@@ -65,13 +62,6 @@ func (mc *MemoryCache) Set(_ context.Context, key string, value []byte, ttl time
 	mc.sweep(now)
 
 	return nil
-}
-
-func (mc *MemoryCache) now() time.Time {
-	if mc.Clock == nil {
-		return time.Now()
-	}
-	return mc.Clock()
 }
 
 // sweep removes each entry that expired at now once the entries have doubled
