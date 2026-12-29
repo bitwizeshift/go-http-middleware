@@ -1,6 +1,7 @@
 package fingerprint_test
 
 import (
+	"context"
 	"crypto/tls"
 	"errors"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
+	"github.com/bitwizeshift/go-http-middleware/httpserver/auth"
 	"github.com/bitwizeshift/go-http-middleware/httpserver/fingerprint"
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet"
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet/subnettest"
@@ -293,6 +295,48 @@ func TestTLS(t *testing.T) {
 			}
 			if got, want := got, tc.want; !cmp.Equal(got, want) {
 				t.Errorf("TLS().Read() = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestSubject(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name string
+		ctx  context.Context
+		want string
+	}{
+		{
+			name: "Authenticated",
+			ctx:  auth.WithSubject(context.Background(), auth.Subject{ID: "alice"}),
+			want: "alice",
+		},
+		{
+			name: "Anonymous",
+			ctx:  context.Background(),
+			want: "",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Arrange
+			sut := fingerprint.SubjectSource()
+			r := httptest.NewRequestWithContext(tc.ctx, http.MethodGet, "/", nil)
+
+			// Act
+			got, err := sut.Read(r)
+
+			// Assert
+			if got, want := err, error(nil); !cmp.Equal(got, want, cmpopts.EquateErrors()) {
+				t.Fatalf("Subject().Read() error = %v, want %v", got, want)
+			}
+			if got, want := got, tc.want; !cmp.Equal(got, want) {
+				t.Errorf("Subject().Read() = %q, want %q", got, want)
 			}
 		})
 	}

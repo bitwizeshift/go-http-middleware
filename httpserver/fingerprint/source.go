@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/bitwizeshift/go-http-middleware/httpserver/auth"
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet"
 )
 
@@ -125,3 +126,22 @@ func (ts tlsSource) Read(r *http.Request) (string, error) {
 }
 
 var _ Source = (*tlsSource)(nil)
+
+// SubjectSource returns a [Source] that reads the ID of the [auth.SubjectSource]
+// carried by the request context. A request without a SubjectSource contributes
+// an empty value.
+func SubjectSource() Source {
+	return subjectSource{}
+}
+
+type subjectSource struct{}
+
+func (ss subjectSource) Read(r *http.Request) (string, error) {
+	subject, ok := auth.SubjectFrom(r.Context())
+	if !ok {
+		return "", nil
+	}
+	return subject.ID, nil
+}
+
+var _ Source = (*subjectSource)(nil)
