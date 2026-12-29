@@ -1,8 +1,8 @@
 package encodingtest_test
 
 import (
-	"compress/flate"
 	"compress/gzip"
+	"compress/zlib"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -29,7 +29,7 @@ func TestCompareCodings(t *testing.T) {
 		{
 			name: "DifferentName",
 			lhs:  encoding.Gzip(gzip.BestSpeed),
-			rhs:  encoding.Deflate(flate.BestSpeed),
+			rhs:  encoding.Deflate(zlib.BestSpeed),
 			want: false,
 		},
 	}

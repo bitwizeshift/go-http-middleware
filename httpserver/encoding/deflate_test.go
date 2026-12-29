@@ -1,7 +1,7 @@
 package encoding_test
 
 import (
-	"compress/flate"
+	"compress/zlib"
 	"io"
 	"strings"
 	"testing"
@@ -24,28 +24,28 @@ func TestDeflate(t *testing.T) {
 	}{
 		{
 			name:     "BestSpeed",
-			level:    flate.BestSpeed,
+			level:    zlib.BestSpeed,
 			body:     "hello, world",
 			wantName: "deflate",
 			want:     "hello, world",
 		},
 		{
 			name:     "BestCompression",
-			level:    flate.BestCompression,
+			level:    zlib.BestCompression,
 			body:     strings.Repeat("hello, world", 100),
 			wantName: "deflate",
 			want:     strings.Repeat("hello, world", 100),
 		},
 		{
 			name:     "NoCompression",
-			level:    flate.NoCompression,
+			level:    zlib.NoCompression,
 			body:     "hello, world",
 			wantName: "deflate",
 			want:     "hello, world",
 		},
 		{
 			name:     "Empty",
-			level:    flate.BestSpeed,
+			level:    zlib.BestSpeed,
 			body:     "",
 			wantName: "deflate",
 			want:     "",
@@ -69,7 +69,7 @@ func TestDeflate(t *testing.T) {
 				t.Errorf("Deflate(...).Name = %v, want %v", got, want)
 			}
 			if got, want := decodedByStdlib, tc.want; !cmp.Equal(got, want) {
-				t.Errorf("flate.NewReader(Deflate(...).Encoder) = %v, want %v", got, want)
+				t.Errorf("zlib.NewReader(Deflate(...).Encoder) = %v, want %v", got, want)
 			}
 			if got, want := decoded, tc.want; !cmp.Equal(got, want) {
 				t.Errorf("Deflate(...).Decoder = %v, want %v", got, want)
@@ -78,13 +78,17 @@ func TestDeflate(t *testing.T) {
 	}
 }
 
-// inflate decodes body with [compress/flate], and fails the test on an error.
+// inflate decodes body with [compress/zlib], and fails the test on an error.
 func inflate(t *testing.T, body string) string {
 	t.Helper()
 
-	decoded, err := io.ReadAll(flate.NewReader(strings.NewReader(body)))
+	r, err := zlib.NewReader(strings.NewReader(body))
 	if err != nil {
-		t.Fatalf("flate.NewReader.Read: %v", err)
+		t.Fatalf("zlib.NewReader: %v", err)
+	}
+	decoded, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatalf("zlib.NewReader.Read: %v", err)
 	}
 	return string(decoded)
 }

@@ -1,8 +1,8 @@
 package encoding_test
 
 import (
-	"compress/flate"
 	"compress/gzip"
+	"compress/zlib"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -18,7 +18,7 @@ func TestSelectEncoding(t *testing.T) {
 	t.Parallel()
 
 	gz := encoding.Gzip(gzip.BestSpeed)
-	df := encoding.Deflate(flate.BestSpeed)
+	df := encoding.Deflate(zlib.BestSpeed)
 	both := []encoding.Encoding{gz, df}
 
 	testCases := []struct {

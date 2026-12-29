@@ -1,12 +1,12 @@
 package encoding
 
 import (
-	"compress/flate"
+	"compress/zlib"
 	"io"
 )
 
 // Deflate returns the deflate [Encoding] with the specified compression level.
-// The level is a [flate] level, such as [flate.BestSpeed].
+// The level is a [zlib] level, such as [zlib.BestSpeed].
 func Deflate(level int) Encoding {
 	return Encoding{
 		Name:    "deflate",
@@ -20,7 +20,7 @@ type deflateEncoder struct {
 }
 
 func (e deflateEncoder) EncodeResponse(w io.Writer) (io.WriteCloser, error) {
-	return flate.NewWriter(w, e.level)
+	return zlib.NewWriterLevel(w, e.level)
 }
 
 var _ ResponseEncoder = deflateEncoder{}
@@ -28,7 +28,7 @@ var _ ResponseEncoder = deflateEncoder{}
 type deflateDecoder struct{}
 
 func (deflateDecoder) DecodeRequest(r io.Reader) (io.ReadCloser, error) {
-	return flate.NewReader(r), nil
+	return zlib.NewReader(r)
 }
 
 var _ RequestDecoder = deflateDecoder{}

@@ -1,8 +1,8 @@
 package encoding_test
 
 import (
-	"compress/flate"
 	"compress/gzip"
+	"compress/zlib"
 	"errors"
 	"io"
 	"maps"
@@ -23,7 +23,7 @@ func TestDecodeRequest(t *testing.T) {
 	t.Parallel()
 
 	gz := encoding.Gzip(gzip.BestSpeed)
-	df := encoding.Deflate(flate.BestSpeed)
+	df := encoding.Deflate(zlib.BestSpeed)
 	both := []encoding.Encoding{gz, df}
 	testErr := errors.New("test error")
 
