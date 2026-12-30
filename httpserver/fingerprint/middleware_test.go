@@ -22,7 +22,7 @@ const presentHeader = "Fingerprint-Present"
 // the presentHeader field.
 func reportHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fp, ok := fingerprint.FingerprintFrom(r.Context())
+		fp, ok := fingerprint.From(r.Context())
 		w.Header().Set(presentHeader, strconv.FormatBool(ok))
 		_, _ = w.Write([]byte(fp))
 	})

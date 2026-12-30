@@ -17,18 +17,18 @@ func TestWithFingerprint(t *testing.T) {
 
 	// Act
 	ctx = fingerprint.WithFingerprint(ctx, "abc")
-	got, ok := fingerprint.FingerprintFrom(ctx)
+	got, ok := fingerprint.From(ctx)
 
 	// Assert
 	if got, want := ok, true; !cmp.Equal(got, want) {
-		t.Fatalf("FingerprintFrom() ok = %v, want %v", got, want)
+		t.Fatalf("From() ok = %v, want %v", got, want)
 	}
 	if got, want := got, "abc"; !cmp.Equal(got, want) {
-		t.Errorf("FingerprintFrom() = %q, want %q", got, want)
+		t.Errorf("From() = %q, want %q", got, want)
 	}
 }
 
-func TestFingerprintFrom(t *testing.T) {
+func TestFrom(t *testing.T) {
 	t.Parallel()
 
 	testCases := []struct {
@@ -59,14 +59,14 @@ func TestFingerprintFrom(t *testing.T) {
 			ctx := tc.ctx
 
 			// Act
-			got, ok := fingerprint.FingerprintFrom(ctx)
+			got, ok := fingerprint.From(ctx)
 
 			// Assert
 			if got, want := ok, tc.wantOK; !cmp.Equal(got, want) {
-				t.Fatalf("FingerprintFrom() ok = %v, want %v", got, want)
+				t.Fatalf("From() ok = %v, want %v", got, want)
 			}
 			if got, want := got, tc.want; !cmp.Equal(got, want) {
-				t.Errorf("FingerprintFrom() = %q, want %q", got, want)
+				t.Errorf("From() = %q, want %q", got, want)
 			}
 		})
 	}

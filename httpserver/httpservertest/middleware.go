@@ -11,7 +11,7 @@ import (
 func PrependBody(str string) httpserver.Middleware {
 	return httpserver.MiddlewareFunc(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(str))
+			_, _ = w.Write([]byte(str))
 			next.ServeHTTP(w, r)
 		})
 	})

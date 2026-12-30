@@ -31,7 +31,7 @@ func TestResolver_AnyRequest_ReturnsAddr(t *testing.T) {
 	if got, want := err, error(nil); !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 		t.Fatalf("Resolver(...).ResolveAddr(...) = %v, want %v", got, want)
 	}
-	if got, want := addr, wantAddr; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+	if got, want := addr, wantAddr; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 		t.Errorf("Resolver(...).ResolveAddr(...) = %v, want %v", got, want)
 	}
 }
@@ -70,7 +70,7 @@ func TestErrResolver(t *testing.T) {
 			if got, want := err, tc.wantErr; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 				t.Fatalf("ErrResolver(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
-			if got, want := addr, (netip.Addr{}); !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+			if got, want := addr, (netip.Addr{}); !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 				t.Errorf("ErrResolver(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
 		})

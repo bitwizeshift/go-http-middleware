@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet"
-	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet/subnettest"
 )
 
 func TestAddrFrom(t *testing.T) {
@@ -52,7 +52,7 @@ func TestAddrFrom(t *testing.T) {
 			if got, want := ok, tc.wantOK; !cmp.Equal(got, want) {
 				t.Fatalf("AddrFrom(...) = %v, want %v", got, want)
 			}
-			if got, want := addr, tc.want; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+			if got, want := addr, tc.want; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 				t.Errorf("AddrFrom(...) = %v, want %v", got, want)
 			}
 		})

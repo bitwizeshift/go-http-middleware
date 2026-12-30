@@ -87,7 +87,7 @@ func LogResponse(logger ResponseLogger) httpserver.Middleware {
 
 			next.ServeHTTP(rec, r)
 
-			logger.LogResponse(time.Since(start), r, rec.Response())
+			logger.LogResponse(time.Since(start), r, rec.Response()) //nolint:bodyclose // The recorded response has an empty body.
 		})
 	})
 }

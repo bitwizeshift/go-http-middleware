@@ -22,7 +22,7 @@ func requestIDRequest(value string) *http.Request {
 	return r
 }
 
-// requestIDHandler records the request ID that [requestid.RequestIDFromContext]
+// requestIDHandler records the request ID that [requestid.FromContext]
 // reports for the request it serves, and the X-Request-ID header the request
 // carries.
 type requestIDHandler struct {
@@ -32,7 +32,7 @@ type requestIDHandler struct {
 }
 
 func (rh *requestIDHandler) ServeHTTP(_ http.ResponseWriter, r *http.Request) {
-	rh.id, rh.ok = requestid.RequestIDFromContext(r.Context())
+	rh.id, rh.ok = requestid.FromContext(r.Context())
 	rh.header = r.Header.Get(requestIDHeader)
 }
 

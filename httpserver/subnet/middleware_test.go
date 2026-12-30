@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"github.com/bitwizeshift/go-http-middleware/httpserver"
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet"
@@ -178,7 +179,7 @@ func TestAllow_AddressAdmitted_StoresAddr(t *testing.T) {
 	sut.ServeHTTP(w, r)
 
 	// Assert
-	if got, want := stored, wantAddr; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+	if got, want := stored, wantAddr; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 		t.Errorf("AddrFrom(...) = %v, want %v", got, want)
 	}
 }
@@ -200,7 +201,7 @@ func TestDeny_AddressAdmitted_StoresAddr(t *testing.T) {
 	sut.ServeHTTP(w, r)
 
 	// Assert
-	if got, want := stored, wantAddr; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+	if got, want := stored, wantAddr; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 		t.Errorf("AddrFrom(...) = %v, want %v", got, want)
 	}
 }

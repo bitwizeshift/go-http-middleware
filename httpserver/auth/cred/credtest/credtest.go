@@ -8,6 +8,8 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
+// CompareCredentialErrors returns a [cmp.Option] that compares
+// [cred.CredentialError] objects.
 func CompareCredentialErrors() cmp.Option {
 	return cmp.Comparer(func(lhs, rhs *cred.CredentialError) bool {
 		if lhs == nil || rhs == nil {

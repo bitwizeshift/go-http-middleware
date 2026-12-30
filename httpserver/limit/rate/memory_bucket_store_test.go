@@ -24,15 +24,6 @@ func recordFull(t *testing.T, store rate.BucketStore, key string, full time.Time
 	}
 }
 
-// countBools returns the number of times that each value occurs in values.
-func countBools(values []bool) map[bool]int {
-	counts := make(map[bool]int)
-	for _, value := range values {
-		counts[value]++
-	}
-	return counts
-}
-
 func TestMemoryBucketStore_Load(t *testing.T) {
 	t.Parallel()
 

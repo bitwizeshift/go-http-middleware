@@ -16,18 +16,24 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
+// RejectAuthentication returns an [auth.Authenticator] that always returns an
+// error.
 func RejectAuthentication() auth.Authenticator {
 	return &stubAuthenticator{
 		err: fmt.Errorf("authentication rejected"),
 	}
 }
 
+// RejectAuthenticationWith returns an [auth.Authenticator] that always returns
+// the specified error.
 func RejectAuthenticationWith(err error) auth.Authenticator {
 	return auth.AuthenticatorFunc(func(*http.Request) (auth.Subject, error) {
 		return auth.Subject{}, err
 	})
 }
 
+// AuthenticateAs returns an [auth.Authenticator] that always returns the
+// specified subject.
 func AuthenticateAs(subject auth.Subject) auth.Authenticator {
 	return &stubAuthenticator{
 		subject: subject,
@@ -61,6 +67,8 @@ func ErrVerifier(err error) auth.Verifier {
 	})
 }
 
+// CompareAuthenticationErrors returns a [cmp.Option] that compares
+// [auth.AuthenticationError] pointers by scheme and by underlying error.
 func CompareAuthenticationErrors() cmp.Option {
 	return cmp.Comparer(func(lhs, rhs *auth.AuthenticationError) bool {
 		if lhs == nil || rhs == nil {
@@ -72,6 +80,9 @@ func CompareAuthenticationErrors() cmp.Option {
 	})
 }
 
+// CompareAuthorizationErrors returns a [cmp.Option] that compares
+// [auth.AuthorizationError] pointers by requirement, required value, and actual
+// value.
 func CompareAuthorizationErrors() cmp.Option {
 	return cmp.Comparer(func(lhs, rhs *auth.AuthorizationError) bool {
 		if lhs == nil || rhs == nil {

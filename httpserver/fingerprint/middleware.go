@@ -21,7 +21,7 @@ func (noOpPolicy) OnFingerprintError(*http.Request, error) {}
 
 // Identify returns a [httpserver.Middleware] that computes the fingerprint of
 // each request with fingerprinter and carries it in the request context, which
-// [FingerprintFrom] retrieves.
+// [From] retrieves.
 //
 // It forwards a request without a fingerprint if fingerprinter fails.
 func Identify(fingerprinter Fingerprinter, policy ErrorPolicy) httpserver.Middleware {

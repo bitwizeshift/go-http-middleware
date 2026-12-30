@@ -15,7 +15,7 @@ const requestIDHeader = "X-Request-ID"
 // the incoming request, or generates a new one if it is not present. The
 // header will also be added to the outgoing response.
 //
-// The request ID can be retrieved with the [RequestIDFromContext] utility.
+// The request ID can be retrieved with the [FromContext] utility.
 //
 // Use this Middleware if the semantics of your server treat the given request
 // id header as cross-service correlated. If header is the zero value, the
@@ -47,7 +47,7 @@ func Correlate(header string, generator Generator) httpserver.Middleware {
 // request's context and the response headers, allowing for easy internal
 // tracking of operations being handled.
 //
-// The request ID can be retrieved with the [RequestIDFromContext] utility.
+// The request ID can be retrieved with the [FromContext] utility.
 //
 // Use this Middleware if the semantics of your server treat the given request
 // id header as service-bound instead of cross-service correlated. If header is

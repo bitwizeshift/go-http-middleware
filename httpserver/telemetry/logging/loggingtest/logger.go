@@ -57,7 +57,7 @@ func (l *SpyResponseLogger) Requests() []*http.Request {
 func (l *SpyResponseLogger) Responses() []*http.Response {
 	responses := make([]*http.Response, 0, len(l.Logs))
 	for _, log := range l.Logs {
-		responses = append(responses, log.Response)
+		responses = append(responses, log.Response) //nolint:bodyclose // The recorded response has an empty body.
 	}
 	return responses
 }

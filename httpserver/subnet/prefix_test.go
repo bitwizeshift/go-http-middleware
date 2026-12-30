@@ -8,7 +8,6 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet"
-	"github.com/bitwizeshift/go-http-middleware/httpserver/subnet/subnettest"
 )
 
 // recoverError returns the error that f panics with, or nil if f does not panic
@@ -68,7 +67,7 @@ func TestParsePrefixes(t *testing.T) {
 
 			// Arrange
 			cidrs := tc.cidrs
-			opts := cmp.Options{subnettest.ComparePrefixes(), cmpopts.EquateEmpty()}
+			opts := cmp.Options{cmpopts.EquateComparable(netip.Prefix{}), cmpopts.EquateEmpty()}
 
 			// Act
 			prefixes, err := subnet.ParsePrefixes(cidrs...)
@@ -93,7 +92,7 @@ func TestMustParsePrefixes_ValidCIDRs_ReturnsPrefixes(t *testing.T) {
 		netip.MustParsePrefix("10.0.0.0/8"),
 		netip.MustParsePrefix("2001:db8::/32"),
 	}
-	opts := cmp.Options{subnettest.ComparePrefixes()}
+	opts := cmp.Options{cmpopts.EquateComparable(netip.Prefix{})}
 
 	// Act
 	prefixes := subnet.MustParsePrefixes(cidrs...)

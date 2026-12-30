@@ -95,7 +95,7 @@ func TestRemoteAddr(t *testing.T) {
 			if got, want := err, tc.wantErr; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 				t.Fatalf("RemoteAddr().ResolveAddr(...) = %v, want %v", got, want)
 			}
-			if got, want := addr, tc.want; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+			if got, want := addr, tc.want; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 				t.Errorf("RemoteAddr().ResolveAddr(...) = %v, want %v", got, want)
 			}
 		})
@@ -184,7 +184,7 @@ func TestForwarded(t *testing.T) {
 			if got, want := err, tc.wantErr; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 				t.Fatalf("Forwarded(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
-			if got, want := addr, tc.want; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+			if got, want := addr, tc.want; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 				t.Errorf("Forwarded(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
 		})
@@ -247,7 +247,7 @@ func TestFirstAddr(t *testing.T) {
 			if got, want := err, tc.wantErr; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 				t.Fatalf("FirstAddr(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
-			if got, want := addr, tc.want; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+			if got, want := addr, tc.want; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 				t.Errorf("FirstAddr(...).ResolveAddr(...) = %v, want %v", got, want)
 			}
 		})
@@ -271,7 +271,7 @@ func TestResolverFunc_ResolveAddr_CallsFunc(t *testing.T) {
 	if got, want := err, error(nil); !cmp.Equal(got, want, cmpopts.EquateErrors()) {
 		t.Fatalf("ResolverFunc.ResolveAddr(...) = %v, want %v", got, want)
 	}
-	if got, want := addr, wantAddr; !cmp.Equal(got, want, subnettest.CompareAddrs()) {
+	if got, want := addr, wantAddr; !cmp.Equal(got, want, cmpopts.EquateComparable(netip.Addr{})) {
 		t.Errorf("ResolverFunc.ResolveAddr(...) = %v, want %v", got, want)
 	}
 }

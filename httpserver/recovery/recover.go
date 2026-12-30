@@ -73,7 +73,7 @@ func recoverPanic(w http.ResponseWriter, r *http.Request, reporter PanicReporter
 	if value == nil {
 		return
 	}
-	if value == http.ErrAbortHandler {
+	if value == http.ErrAbortHandler { //nolint:errorlint // net/http compares this value by identity.
 		panic(value)
 	}
 

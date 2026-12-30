@@ -53,8 +53,8 @@ func (sf sha256Fingerprinter) Fingerprint(r *http.Request) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		io.WriteString(hash, value)
-		io.WriteString(hash, separator)
+		_, _ = io.WriteString(hash, value)
+		_, _ = io.WriteString(hash, separator)
 	}
 	return hex.EncodeToString(hash.Sum(nil)), nil
 }

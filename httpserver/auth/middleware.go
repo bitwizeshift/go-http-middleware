@@ -71,7 +71,7 @@ func denyAuthentication(w http.ResponseWriter, err error) {
 // failedSchemes returns the authentication scheme of each scheme-based
 // [cred.CredentialError] in the tree of err, in depth-first order.
 func failedSchemes(err error) []string {
-	switch e := err.(type) {
+	switch e := err.(type) { //nolint:errorlint // This function walks the error tree.
 	case *cred.CredentialError:
 		if e.Kind == cred.KindScheme && e.Field != "" {
 			return []string{e.Field}

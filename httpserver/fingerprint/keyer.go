@@ -24,7 +24,7 @@ func Keyer() requestkey.Keyer {
 type keyer struct{}
 
 func (k keyer) Key(r *http.Request) (string, error) {
-	fp, ok := FingerprintFrom(r.Context())
+	fp, ok := From(r.Context())
 	if !ok {
 		return "", fmt.Errorf("fingerprint key: %w", ErrNoFingerprint)
 	}
