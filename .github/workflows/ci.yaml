@@ -1,0 +1,128 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GOTESTFMT_VERSION: v2.5.0
+
+jobs:
+  ci:
+    name: Build, Lint, Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.work
+          cache-dependency-path: '**/go.sum'
+
+      - name: Cache gotestfmt
+        id: gotestfmt-cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/go/bin/gotestfmt
+          key: gotestfmt-${{ runner.os }}-${{ runner.arch }}-${{ env.GOTESTFMT_VERSION }}
+
+      - name: Install gotestfmt
+        if: steps.gotestfmt-cache.outputs.cache-hit != 'true'
+        run: go install "github.com/gotesttools/gotestfmt/v2/cmd/gotestfmt@${GOTESTFMT_VERSION}"
+
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+          install-only: true
+
+      - parallel:
+          - name: Build core
+            run: |
+              go build ./...
+              go test -race -c -o /dev/null ./...
+
+          - name: Build contrib/gcp
+            working-directory: contrib/gcp
+            run: |
+              go build ./...
+              go test -race -c -o /dev/null ./...
+
+          - name: Build contrib/jwt
+            working-directory: contrib/jwt
+            run: |
+              go build ./...
+              go test -race -c -o /dev/null ./...
+
+          - name: Build contrib/redis
+            working-directory: contrib/redis
+            run: |
+              go build ./...
+              go test -race -c -o /dev/null ./...
+
+      - parallel:
+          - name: Lint core
+            uses: golangci/golangci-lint-action@v10.0.0
+            with:
+              install-mode: none
+              skip-cache: true
+              working-directory: .
+              args: --allow-parallel-runners
+
+          - name: Lint contrib/gcp
+            uses: golangci/golangci-lint-action@v10.0.0
+            with:
+              install-mode: none
+              skip-cache: true
+              working-directory: contrib/gcp
+              args: --allow-parallel-runners
+
+          - name: Lint contrib/jwt
+            uses: golangci/golangci-lint-action@v10.0.0
+            with:
+              install-mode: none
+              skip-cache: true
+              working-directory: contrib/jwt
+              args: --allow-parallel-runners
+
+          - name: Lint contrib/redis
+            uses: golangci/golangci-lint-action@v10.0.0
+            with:
+              install-mode: none
+              skip-cache: true
+              working-directory: contrib/redis
+              args: --allow-parallel-runners
+
+      - parallel:
+          - name: Test core
+            run: go test -race -json -v ./... 2>&1 | gotestfmt
+
+          - name: Test contrib/gcp
+            working-directory: contrib/gcp
+            run: go test -race -json -v ./... 2>&1 | gotestfmt
+
+          - name: Test contrib/jwt
+            working-directory: contrib/jwt
+            run: go test -race -json -v ./... 2>&1 | gotestfmt
+
+          - name: Test contrib/redis
+            working-directory: contrib/redis
+            run: go test -race -json -v ./... 2>&1 | gotestfmt
