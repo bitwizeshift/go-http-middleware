@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package encoding provides [net/http] middleware that manages the
 // Content-Encoding of a request in a standardized/reusable way.
 //

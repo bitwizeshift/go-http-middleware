@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package httpclient provides composable [net/http] client middleware.
 //
 // The [Middleware] concept is effectively a chain of [net/http.RoundTripper]

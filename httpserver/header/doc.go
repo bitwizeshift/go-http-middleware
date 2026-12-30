@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package header provides [net/http] middleware that controls the header
 // fields of a response.
 //

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package logging provides middleware for recording logging telemetry from
 // [net/http.Handler] objects.
 //

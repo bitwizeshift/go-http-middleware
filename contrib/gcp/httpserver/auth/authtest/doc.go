@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package authtest provides test doubles and fixtures for the
 // [github.com/bitwizeshift/go-http-middleware/contrib/gcp/httpserver/auth]
 // package.

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package cache provides a middleware that stores a response and serves it
 // to later requests for the same page.
 //

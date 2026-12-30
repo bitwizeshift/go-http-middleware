@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package cred provides credential readers for the credentials that Google
 // Cloud products attach to a request.
 //

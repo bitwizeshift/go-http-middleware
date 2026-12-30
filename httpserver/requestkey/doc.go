@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package requestkey provides utilities for generating unique keyes for a given
 // [http.Request].
 //

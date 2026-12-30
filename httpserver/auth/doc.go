@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package auth provides authentication and authorization middleware for
 // [net/http] servers.
 //

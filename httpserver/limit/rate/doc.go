@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package rate provides the parts of a request rate limit.
 //
 // This package provides [Limiter] implementations that can be provided to the

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package fingerprint provides [net/http] middleware that identifies the client
 // of a request from a selection of request attributes, and carries that
 // identity in the request context.

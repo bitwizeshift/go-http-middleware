@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package auth implements JSON Web Token (JWT) verification and authorization
 // for the [github.com/bitwizeshift/go-http-middleware/httpserver/auth] package
 // by leveraging the [github.com/golang-jwt/jwt/v5] library.

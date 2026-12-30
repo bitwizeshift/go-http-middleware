@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package recovery provides middleware for recovering from critical errors in
 // HTTP handlers.
 //

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package auth implements the abstractions of
 // [github.com/bitwizeshift/go-http-middleware/httpserver/auth] for the
 // authentication that Google Cloud products attach to a request.

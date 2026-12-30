@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package requestid provides middleware for generating and correlating
 // request IDs within an incoming request.
 //

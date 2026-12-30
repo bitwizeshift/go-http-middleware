@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package httpclienttest provides test doubles and helpers for tests of
 // [github.com/bitwizeshift/go-http-middleware/httpclient] middleware package.
 //

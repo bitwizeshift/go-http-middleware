@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 /*
 Package authtest provides test-doubles and helpers for the [auth] package. This
 provides doubles for controlling [CredentialReader]s, [Authenticator]s,

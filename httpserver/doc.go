@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package httpserver provides composable [net/http] server middleware.
 //
 // The [Middleware] concept is effectively a chain of [net/http.Handler]

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package cred provides a number of [CredentialReader] mechanisms that are common
 // for standard HTTP authentication. This list is deliberately not exhaustive, but
 // makes it easy to compose simple or common mechanisms in an abstract/easy to use

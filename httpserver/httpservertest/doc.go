@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package httpservertest provides test doubles and helperss for testing any
 // middleware code authored for the
 // [github.com/bitwizeshift/go-http-middleware/httpserver] package.

@@ -1,3 +1,6 @@
+// Copyright Matthew Rodusek
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
 // Package limit provides [net/http] middleware that simplifies adding
 // request-limiting in [net/http.Server] handlers.
 //
