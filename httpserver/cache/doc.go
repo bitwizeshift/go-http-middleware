@@ -4,7 +4,7 @@
 // This package handles [Page] caching that can work with arbitrary underlying
 // [Cache] mechanisms.
 //
-// ## Caches
+// # Caches
 //
 // Caching can be any generic mechanism that stores and retrieves data based on
 // keys. This package deliberately is kept slim, and only provides a simple

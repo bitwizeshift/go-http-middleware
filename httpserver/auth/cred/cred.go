@@ -14,7 +14,7 @@
 //     authorization schemes
 //   - Cookie-based credentials
 //
-// ## Handling Custom Credentials
+// # Handling Custom Credentials
 //
 // If the provided default set is not sufficient, which may be the case for more
 // complicated or custom APIs, this package is deliberately designed to be

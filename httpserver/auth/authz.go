@@ -37,7 +37,7 @@ func (sa scopeAuthorizer) Authorize(_ *http.Request, subject Subject) error {
 			return &AuthorizationError{
 				Requirement: "scope",
 				Required:    sa,
-				Actual:     subject.Scopes,
+				Actual:      subject.Scopes,
 			}
 		}
 	}
@@ -62,7 +62,7 @@ func (sa subjectAuthorizer) Authorize(_ *http.Request, subject Subject) error {
 	return &AuthorizationError{
 		Requirement: "subject",
 		Required:    sa,
-		Actual:     sa.granted(subject.ID),
+		Actual:      sa.granted(subject.ID),
 	}
 }
 
