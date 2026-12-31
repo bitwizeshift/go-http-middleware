@@ -127,3 +127,51 @@ jobs:
           - name: Test contrib/redis
             working-directory: contrib/redis
             run: go test -race -json -v ./... 2>&1 | gotestfmt
+
+  govulncheck:
+    name: Govulncheck (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # Required to upload SARIF files.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core
+            path: .
+          - name: contrib/gcp
+            path: contrib/gcp
+          - name: contrib/jwt
+            path: contrib/jwt
+          - name: contrib/redis
+            path: contrib/redis
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run govulncheck
+        uses: golang/govulncheck-action@v1.1.0
+        with:
+          repo-checkout: false
+          go-version-file: go.work
+          cache-dependency-path: '**/go.sum'
+          work-dir: ${{ matrix.path }}
+          output-format: sarif
+          output-file: govulncheck.sarif
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v4.39.7
+        with:
+          sarif_file: govulncheck.sarif
+          category: govulncheck/${{ matrix.name }}
+
+      # The SARIF format always exits with code 0. The text format exits with a
+      # non-zero code if the module calls vulnerable code.
+      - name: Fail on vulnerabilities
+        if: github.event_name == 'pull_request'
+        working-directory: ${{ matrix.path }}
+        run: govulncheck ./...
