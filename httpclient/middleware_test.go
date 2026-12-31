@@ -1,8 +1,12 @@
 package httpclient_test
 
 import (
+	"context"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"reflect"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -10,16 +14,24 @@ import (
 
 	"github.com/bitwizeshift/go-http-middleware/httpclient"
 	"github.com/bitwizeshift/go-http-middleware/httpclient/httpclienttest"
+	"github.com/bitwizeshift/go-http-middleware/internal/httpdefault"
 )
 
 const headerOrder = "X-Order"
 
-// compareRoundTrippers returns a [cmp.Option] that compares two
-// [http.RoundTripper] values by identity.
-func compareRoundTrippers() cmp.Option {
-	return cmp.Comparer(func(lhs, rhs http.RoundTripper) bool {
-		return lhs == rhs
-	})
+// compareTransports returns a [cmp.Option] that compares the exported fields of
+// two [http.Transport] values. Function fields are compared by their code
+// pointers.
+func compareTransports() cmp.Option {
+	return cmp.Options{
+		cmpopts.IgnoreUnexported(http.Transport{}),
+		cmp.Comparer(func(lhs, rhs func(*http.Request) (*url.URL, error)) bool {
+			return reflect.ValueOf(lhs).Pointer() == reflect.ValueOf(rhs).Pointer()
+		}),
+		cmp.Comparer(func(lhs, rhs func(context.Context, string, string) (net.Conn, error)) bool {
+			return reflect.ValueOf(lhs).Pointer() == reflect.ValueOf(rhs).Pointer()
+		}),
+	}
 }
 
 func TestChain(t *testing.T) {
@@ -82,14 +94,15 @@ func TestChain_WithNilTransport_UsesDefaultTransport(t *testing.T) {
 
 	// Arrange
 	client := &http.Client{}
-	want := http.DefaultTransport
+	want := httpdefault.Transport()
 
 	// Act
 	sut := httpclient.Chain(client)
 
 	// Assert
-	if got, want := sut.Transport, want; !cmp.Equal(got, want, compareRoundTrippers()) {
-		t.Errorf("Chain(...).Transport = %v, want %v", got, want)
+	opts := compareTransports()
+	if got, want := sut.Transport, http.RoundTripper(want); !cmp.Equal(got, want, opts) {
+		t.Errorf("Chain(...).Transport mismatch (-want +got):\n%s", cmp.Diff(want, got, opts))
 	}
 }
 

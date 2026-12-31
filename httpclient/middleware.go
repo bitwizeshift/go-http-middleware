@@ -6,6 +6,8 @@ package httpclient
 import (
 	"net/http"
 	"slices"
+
+	"github.com/bitwizeshift/go-http-middleware/internal/httpdefault"
 )
 
 // Middleware is the primary mechanism used to chain adapter objects around
@@ -33,12 +35,36 @@ func (m MiddlewareFunc) Chain(next http.RoundTripper) http.RoundTripper {
 
 var _ Middleware = MiddlewareFunc(nil)
 
+// RoundTripperFunc is an [http.RoundTripper] constructed from a simple func.
+type RoundTripperFunc func(r *http.Request) (*http.Response, error)
+
+// RoundTrip implements [http.RoundTripper]'s contract by calling the func.
+func (rtf RoundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return rtf(r)
+}
+
+var _ http.RoundTripper = (*RoundTripperFunc)(nil)
+
+// NewClient constructs a new [http.Client] using the provided middleware in the
+// order they were provided constructed into the Transport. The underlying
+// transport is a new, unshared [http.DefaultTransport] with keep-alives
+// disabled.
+//
+// Middleware will execute in the order provided. This means for:
+//
+//	NewClient(m1, m2, m3)
+//
+// The middleware will execute m1 -> m2 -> m3 -> [http.Transport]
+func NewClient(middlewares ...Middleware) *http.Client {
+	return Chain(httpdefault.Client(), middlewares...)
+}
+
 // Chain wraps the Transport of client with the provided middleware in the
 // order they were provided, sets the result as the Transport of client, and
 // returns client.
 //
-// A client with a nil Transport starts the chain from [http.DefaultTransport],
-// which is the transport an [http.Client] uses when its Transport is nil.
+// A client with a nil Transport starts the chain from a new, unshared
+// [http.DefaultTransport] with keep-alives disabled.
 //
 // Middleware will execute in the order provided. This means for:
 //
@@ -46,9 +72,12 @@ var _ Middleware = MiddlewareFunc(nil)
 //
 // The middleware will execute m1 -> m2 -> m3 -> client.Transport
 func Chain(client *http.Client, middlewares ...Middleware) *http.Client {
+	if client == nil {
+		panic("nil client")
+	}
 	root := client.Transport
 	if root == nil {
-		root = http.DefaultTransport
+		root = httpdefault.Transport()
 	}
 	for _, middleware := range slices.Backward(middlewares) {
 		root = middleware.Chain(root)
