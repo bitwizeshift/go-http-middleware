@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: promote-to-master
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 defaults:
   run:

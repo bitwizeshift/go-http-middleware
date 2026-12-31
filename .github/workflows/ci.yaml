@@ -198,3 +198,34 @@ jobs:
         if: github.event_name == 'pull_request'
         working-directory: ${{ matrix.path }}
         run: govulncheck ./...
+
+  codeql:
+    name: CodeQL (go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # Required to upload CodeQL results.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.work
+          check-latest: true
+          cache-dependency-path: '**/go.sum'
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4.39.7
+        with:
+          languages: go
+          build-mode: autobuild
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4.39.7
+        with:
+          category: codeql/go
