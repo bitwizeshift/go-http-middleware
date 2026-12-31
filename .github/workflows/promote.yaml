@@ -1,0 +1,38 @@
+name: Promote develop to master
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-to-master
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yaml
+
+  promote:
+    name: Promote develop to master
+    needs: ci
+    environment: master
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          fetch-depth: 0 # Git needs the full history to verify a fast-forward.
+
+      - name: Fast-forward master
+        run: git push origin HEAD:refs/heads/master
