@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  - package-ecosystem: gomod
+    directories:
+      - /
+      - /contrib/*
+    schedule:
+      interval: weekly
+    groups:
+      opentelemetry:
+        patterns:
+          - go.opentelemetry.io/*
+      google:
+        patterns:
+          - cloud.google.com/*
+          - google.golang.org/*
+          - github.com/googleapis/*
+      golang-x:
+        patterns:
+          - golang.org/x/*
+      redis:
+        patterns:
+          - github.com/redis/*
+      testing:
+        patterns:
+          - github.com/google/go-cmp
+          - github.com/alicebob/miniredis/*
