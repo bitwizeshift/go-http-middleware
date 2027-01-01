@@ -1,5 +1,21 @@
 # `go-http-middleware`
 
+<!-- markdownlint-disable MD033 -->
+<div style="margin: auto; text-align: center;">
+
+[![Continuous Integration][ci-badge]][ci-link]
+[![GitHub Release][release-badge]][release-link]
+[![Godocs][docs-badge]][docs-link]
+
+</div>
+
+[ci-badge]: <https://github.com/bitwizeshift/go-http-middleware/actions/workflows/ci.yaml/badge.svg>
+[ci-link]: <https://github.com/bitwizeshift/go-http-middleware/actions/workflows/ci.yaml>
+[docs-badge]: <https://img.shields.io/badge/docs-godocs-blue?logo=go&logoColor=white>
+[docs-link]: https://pkg.go.dev/github.com/bitwizeshift/go-http-middleware
+[release-badge]: <https://img.shields.io/github/v/release/bitwizeshift/go-http-middleware?include_prereleases>
+[release-link]: <https://github.com/bitwizeshift/go-http-middleware/releases>
+
 The Go HTTP Middleware library is a collection of adapter middleware objects
 that compose to create robust `http.Client` and `http.Handler`s.
 
@@ -29,7 +45,17 @@ func main() {
 	)
 
 	// Route middleware applies after the shared middleware.
-	router.HandleFunc("GET /hello/{name}", hello,
+	router.Handle("GET /products/{id}",
+		dispatch.ByAccept(
+			dispatch.MediaType("application/json",
+				dispatch.ByQuery("api-version",
+					dispatch.QueryValueFunc("v1", getProductV1),
+					dispatch.QueryValueFunc("v2", getProductV2),
+				),
+			),
+		),
+		header.Set(header.Security()),
+		limit.ConcurrentRequests(5, time.Minute),
 		limit.Timeout(5*time.Second, "Request timed out"),
 		encoding.EncodeResponse(encoding.Gzip(gzip.BestSpeed)),
 	)
@@ -42,8 +68,30 @@ func main() {
 	log.Fatal(server.ListenAndServe())
 }
 
-func hello(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "Hello, %s!\n", r.PathValue("name"))
+type productV1 struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func getProductV1(w http.ResponseWriter, r *http.Request) {
+	json.NewEncoder(w).Encode(productV1{
+		ID:   r.PathValue("id"),
+		Name: "Mechanical Keyboard",
+	})
+}
+
+type productV2 struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	PriceCents int64  `json:"price_cents"`
+}
+
+func getProductV2(w http.ResponseWriter, r *http.Request) {
+	json.NewEncoder(w).Encode(productV2{
+		ID:         r.PathValue("id"),
+		Name:       "Mechanical Keyboard",
+		PriceCents: 12999,
+	})
 }
 ```
 
@@ -54,16 +102,21 @@ flowchart TD
 	request([Request]) --> id
 
 	subgraph shared["Router"]
-			id[requestid.Generate] --> log[logging.LogResponse]
-			log --> recover[recovery.Recover]
+		id[requestid.Generate] --> log[logging.LogResponse]
+		log --> recover[recovery.Recover]
 	end
 
-	subgraph route["GET /hello/{name}"]
-			timeout[limit.Timeout] --> encode[encoding.EncodeResponse]
-	end
+	subgraph route["GET /products/{id}"]
+		security[header.Set] --> rate[limit.ConcurrentRequests]
+		rate --> timeout[limit.Timeout]
+		timeout --> encode[encoding.EncodeResponse]
 
-	recover --> timeout
-	encode --> handler([hello])
+		accept{dispatch.ByAccept} -->|"application/json"| query{dispatch.ByQuery}
+		recover --> security
+		encode --> accept
+		query -->|"api-version=v1"| v1([getProductV1])
+		query -->|"api-version=v2"| v2([getProductV2])
+	end
 ```
 
 ## Getting Started
