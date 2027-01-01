@@ -113,3 +113,55 @@ func TestAPIGatewayUserInfo(t *testing.T) {
 		})
 	}
 }
+
+func TestCloudEndpointsUserInfo(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name    string
+		header  http.Header
+		want    cred.Credential
+		wantErr error
+	}{
+		{
+			name: "HeaderPresent",
+			header: http.Header{
+				"X-Endpoint-Api-Userinfo": {"claims"},
+			},
+			want:    "claims",
+			wantErr: nil,
+		}, {
+			name:   "HeaderAbsent",
+			header: http.Header{},
+			want:   "",
+			wantErr: &cred.CredentialError{
+				Kind:   cred.KindHeader,
+				Field:  "X-Endpoint-API-UserInfo",
+				Reason: cred.ErrMissingHeader,
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Arrange
+			sut := gcpcred.CloudEndpointsUserInfo()
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.Header = tc.header
+
+			// Act
+			credential, err := sut.ReadCredential(r)
+
+			// Assert
+			opts := cmp.Options{credtest.CompareCredentialErrors()}
+			if got, want := err, tc.wantErr; !cmp.Equal(got, want, opts) {
+				t.Fatalf("CloudEndpointsUserInfo().ReadCredential(...) error = %v, want %v", got, want)
+			}
+			if got, want := credential, tc.want; !cmp.Equal(got, want) {
+				t.Errorf("CloudEndpointsUserInfo().ReadCredential(...) = %q, want %q", got, want)
+			}
+		})
+	}
+}

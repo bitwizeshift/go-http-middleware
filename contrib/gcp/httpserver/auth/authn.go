@@ -110,24 +110,48 @@ type APIGatewayAuthenticator struct {
 // forwards with r, or an error wrapping [auth.ErrUnauthenticated] if r does
 // not carry a valid gateway ID token or carries no end-user claims.
 func (a *APIGatewayAuthenticator) Authenticate(r *http.Request) (auth.Subject, error) {
-	if _, err := a.gateway().Authenticate(r); err != nil {
-		return auth.Subject{}, err
-	}
-	return a.user().Authenticate(r)
-}
-
-// gateway authenticates the ID token that API Gateway signs for itself.
-func (a *APIGatewayAuthenticator) gateway() auth.Authenticator {
-	verifier := &IDTokenVerifier{
-		Audience:  a.Audience,
-		Validator: a.Validator,
-	}
-	return auth.TokenAuthenticator(cred.Bearer(), verifier)
-}
-
-// user authenticates the end-user claims that API Gateway forwards.
-func (a *APIGatewayAuthenticator) user() auth.Authenticator {
-	return auth.TokenAuthenticator(gcpcred.APIGatewayUserInfo(), &UserInfoVerifier{})
+	verifier := &IDTokenVerifier{Audience: a.Audience, Validator: a.Validator}
+	return authenticateProxy(r, verifier, gcpcred.APIGatewayUserInfo())
 }
 
 var _ auth.Authenticator = (*APIGatewayAuthenticator)(nil)
+
+// CloudEndpointsAuthenticator authenticates requests from a Cloud Endpoints
+// ESPv2 proxy configured with backend authentication and end-user JWT validation.
+type CloudEndpointsAuthenticator struct {
+	// Audience is the required audience of the backend ID token.
+	Audience string
+
+	// ServiceAccount is the ESPv2 runtime account's unique ID or verified email.
+	ServiceAccount string
+
+	// Validator validates the backend ID token. It is [idtoken.Validate] if nil.
+	Validator Validator
+}
+
+// Authenticate returns the end user identified by ESPv2, or an error wrapping
+// [auth.ErrUnauthenticated] if the proxy or the forwarded user is invalid.
+func (a *CloudEndpointsAuthenticator) Authenticate(r *http.Request) (auth.Subject, error) {
+	verifier := &ServiceAccountVerifier{
+		Audience:       a.Audience,
+		ServiceAccount: a.ServiceAccount,
+		Validator:      a.Validator,
+	}
+	subject, err := authenticateProxy(r, verifier, gcpcred.CloudEndpointsUserInfo())
+	if err != nil {
+		return auth.Subject{}, err
+	}
+	if subject.ID == "" {
+		return auth.Subject{}, &auth.AuthenticationError{Err: ErrMalformedUserInfo}
+	}
+	return subject, nil
+}
+
+var _ auth.Authenticator = (*CloudEndpointsAuthenticator)(nil)
+
+func authenticateProxy(r *http.Request, proxy auth.Verifier, user cred.CredentialReader) (auth.Subject, error) {
+	if _, err := auth.TokenAuthenticator(cred.Bearer(), proxy).Authenticate(r); err != nil {
+		return auth.Subject{}, err
+	}
+	return auth.TokenAuthenticator(user, &UserInfoVerifier{}).Authenticate(r)
+}

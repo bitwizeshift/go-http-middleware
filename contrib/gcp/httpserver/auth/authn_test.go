@@ -310,3 +310,147 @@ func TestAPIGatewayAuthenticator_Authenticate(t *testing.T) {
 		})
 	}
 }
+
+func TestCloudEndpointsAuthenticator_Authenticate(t *testing.T) {
+	t.Parallel()
+
+	proxyPayload := gcpauthtest.GooglePayload("proxy-1")
+	userInfo := gcpauthtest.UserInfo(t, map[string]any{
+		"sub":   "user-1",
+		"scope": "read",
+	})
+	userInfoWithoutSubject := gcpauthtest.UserInfo(t, map[string]any{
+		"scope": "read",
+	})
+
+	testCases := []struct {
+		name           string
+		audience       string
+		serviceAccount string
+		validator      gcpauth.Validator
+		header         http.Header
+		want           auth.Subject
+		wantErr        error
+	}{
+		{
+			name:           "ProxyAndUserAccepted",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      exactValidator(proxyPayload, "proxy-token", "audience"),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {userInfo},
+			},
+			want: auth.Subject{
+				ID:     "user-1",
+				Scopes: []string{"read"},
+				Details: gcpauth.UserInfoClaims{
+					"sub":   "user-1",
+					"scope": "read",
+				},
+			},
+			wantErr: nil,
+		}, {
+			name:           "ProxyAccountDoesNotMatch",
+			audience:       "audience",
+			serviceAccount: "proxy-2",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {userInfo},
+			},
+			want:    auth.Subject{},
+			wantErr: gcpauth.ErrServiceAccount,
+		}, {
+			name:           "EmptyAudience",
+			audience:       "",
+			serviceAccount: "proxy-1",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {userInfo},
+			},
+			want:    auth.Subject{},
+			wantErr: gcpauth.ErrMissingAudience,
+		}, {
+			name:           "ProxyTokenRejected",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      errValidator(errTest),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {userInfo},
+			},
+			want:    auth.Subject{},
+			wantErr: errTest,
+		}, {
+			name:           "ProxyTokenAbsent",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"X-Endpoint-Api-Userinfo": {userInfo},
+			},
+			want:    auth.Subject{},
+			wantErr: cred.ErrMissingHeader,
+		}, {
+			name:           "UserInfoAbsent",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"Authorization": {"Bearer proxy-token"},
+			},
+			want:    auth.Subject{},
+			wantErr: cred.ErrMissingHeader,
+		}, {
+			name:           "UserInfoMalformed",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {"not base64!"},
+			},
+			want:    auth.Subject{},
+			wantErr: gcpauth.ErrMalformedUserInfo,
+		}, {
+			name:           "UserInfoWithoutSubject",
+			audience:       "audience",
+			serviceAccount: "proxy-1",
+			validator:      fixedValidator(proxyPayload),
+			header: http.Header{
+				"Authorization":           {"Bearer proxy-token"},
+				"X-Endpoint-Api-Userinfo": {userInfoWithoutSubject},
+			},
+			want:    auth.Subject{},
+			wantErr: gcpauth.ErrMalformedUserInfo,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Arrange
+			sut := &gcpauth.CloudEndpointsAuthenticator{
+				Audience:       tc.audience,
+				ServiceAccount: tc.serviceAccount,
+				Validator:      tc.validator,
+			}
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.Header = tc.header
+
+			// Act
+			subject, err := sut.Authenticate(r)
+
+			// Assert
+			if got, want := err, tc.wantErr; !cmp.Equal(got, want, cmpopts.EquateErrors()) {
+				t.Fatalf("CloudEndpointsAuthenticator.Authenticate(...) error = %v, want %v", got, want)
+			}
+			if got, want := subject, tc.want; !cmp.Equal(got, want) {
+				t.Errorf("CloudEndpointsAuthenticator.Authenticate(...) mismatch (-want +got):\n%s", cmp.Diff(want, got))
+			}
+		})
+	}
+}

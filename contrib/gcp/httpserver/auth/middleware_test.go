@@ -118,3 +118,91 @@ func TestAuthenticateAPIGateway(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthenticateServiceAccount(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name   string
+		header http.Header
+		want   int
+	}{
+		{
+			name:   "TokenAbsent",
+			header: http.Header{},
+			want:   http.StatusUnauthorized,
+		}, {
+			name: "TokenMalformed",
+			header: http.Header{
+				"Authorization": {"Bearer token"},
+			},
+			want: http.StatusUnauthorized,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Arrange
+			next := httpservertest.BodyHandler("next")
+			middleware := gcpauth.AuthenticateServiceAccount("audience", "account-1")
+			sut := middleware.Chain(next)
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.Header = tc.header
+
+			// Act
+			sut.ServeHTTP(w, r)
+
+			// Assert
+			if got, want := w.Code, tc.want; !cmp.Equal(got, want) {
+				t.Errorf("AuthenticateServiceAccount(...) status = %d, want %d", got, want)
+			}
+		})
+	}
+}
+
+func TestAuthenticateCloudEndpoints(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name   string
+		header http.Header
+		want   int
+	}{
+		{
+			name:   "TokenAbsent",
+			header: http.Header{},
+			want:   http.StatusUnauthorized,
+		}, {
+			name: "TokenMalformed",
+			header: http.Header{
+				"Authorization": {"Bearer token"},
+			},
+			want: http.StatusUnauthorized,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// Arrange
+			next := httpservertest.BodyHandler("next")
+			middleware := gcpauth.AuthenticateCloudEndpoints("audience", "proxy-1")
+			sut := middleware.Chain(next)
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest(http.MethodGet, "/", nil)
+			r.Header = tc.header
+
+			// Act
+			sut.ServeHTTP(w, r)
+
+			// Assert
+			if got, want := w.Code, tc.want; !cmp.Equal(got, want) {
+				t.Errorf("AuthenticateCloudEndpoints(...) status = %d, want %d", got, want)
+			}
+		})
+	}
+}

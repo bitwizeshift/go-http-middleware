@@ -18,7 +18,7 @@ import (
 // ErrMalformedUserInfo indicates that the user-info claims do not decode.
 var ErrMalformedUserInfo = errors.New("malformed user info")
 
-// UserInfoClaims returns the user-info claims carried by an API-gateway proxy.
+// UserInfoClaims holds the end-user claims forwarded by a trusted proxy.
 type UserInfoClaims map[string]any
 
 // UserInfoClaimsFrom returns the user info claims carried by subject and
@@ -28,8 +28,9 @@ func UserInfoClaimsFrom(subject auth.Subject) (UserInfoClaims, bool) {
 	return claims, ok
 }
 
-// UserInfoVerifier decodes the end-user claims that API Gateway attaches to a
-// request. The zero value is ready to use.
+// UserInfoVerifier decodes the unsigned end-user claims forwarded by API
+// Gateway or Cloud Endpoints ESPv2. Authenticate the proxy before using it.
+// The zero value is ready to use.
 type UserInfoVerifier struct{}
 
 // Verify returns the [auth.Subject] that credential describes, or an error
