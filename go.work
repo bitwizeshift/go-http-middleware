@@ -2,6 +2,8 @@ go 1.27.0
 toolchain go1.27.5
 
 use .
+
 use ./contrib/jwt
 use ./contrib/gcp
+use ./contrib/oauth2
 use ./contrib/redis

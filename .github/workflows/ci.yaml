@@ -75,6 +75,12 @@ jobs:
               go build ./...
               go test -race -c -o /dev/null ./...
 
+          - name: Build contrib/oauth2
+            working-directory: contrib/oauth2
+            run: |
+              go build ./...
+              go test -race -c -o /dev/null ./...
+
           - name: Build contrib/redis
             working-directory: contrib/redis
             run: |
@@ -106,6 +112,14 @@ jobs:
               working-directory: contrib/jwt
               args: --allow-parallel-runners
 
+          - name: Lint contrib/oauth2
+            uses: golangci/golangci-lint-action@v10.0.0
+            with:
+              install-mode: none
+              skip-cache: true
+              working-directory: contrib/oauth2
+              args: --allow-parallel-runners
+
           - name: Lint contrib/redis
             uses: golangci/golangci-lint-action@v10.0.0
             with:
@@ -124,6 +138,10 @@ jobs:
 
           - name: Test contrib/jwt
             working-directory: contrib/jwt
+            run: go test -race -json -v ./... 2>&1 | gotestfmt
+
+          - name: Test contrib/oauth2
+            working-directory: contrib/oauth2
             run: go test -race -json -v ./... 2>&1 | gotestfmt
 
           - name: Test contrib/redis
@@ -147,6 +165,8 @@ jobs:
             path: contrib/gcp
           - name: contrib/jwt
             path: contrib/jwt
+          - name: contrib/oauth2
+            path: contrib/oauth2
           - name: contrib/redis
             path: contrib/redis
     steps:
